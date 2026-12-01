@@ -6,3 +6,5 @@ package-lock.json
 packages/shared/src/api-types.ts
 .specify
 .claude
+specs
+Claude.md
