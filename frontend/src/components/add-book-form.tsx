@@ -64,7 +64,7 @@ export function AddBookForm({ onSaved }: AddBookFormProps) {
     const error = form.fieldErrors[field];
     const errorId = `${field}-error`;
     return (
-      <p>
+      <div className="field">
         <label htmlFor={`book-${field}`}>{label}</label>
         <input
           id={`book-${field}`}
@@ -80,32 +80,46 @@ export function AddBookForm({ onSaved }: AddBookFormProps) {
             {error}
           </span>
         )}
-      </p>
+      </div>
     );
   }
 
   return (
-    <form noValidate onSubmit={(event) => void handleSubmit(event)}>
+    <form noValidate className="book-form" onSubmit={(event) => void handleSubmit(event)}>
       {textField('title', 'Название')}
       {textField('author', 'Автор')}
-      <p>
+      <div className="field">
         <label htmlFor="book-status">Статус</label>
-        <select
-          id="book-status"
-          value={form.status}
-          onChange={(event) => dispatch(fieldChanged('status', event.target.value))}
+        {/* The ribbon previews how the book will look in the list. */}
+        <div
+          className="status-choice"
+          data-status={form.status === '' ? 'want_to_read' : form.status}
         >
-          {STATUS_OPTIONS.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </select>
-      </p>
-      {form.generalError !== null && <p role="alert">{form.generalError}</p>}
-      <button type="submit" disabled={isLoading}>
-        Сохранить
-      </button>
+          <span className="ribbon" aria-hidden="true" />
+          <select
+            id="book-status"
+            className="status-select"
+            value={form.status}
+            onChange={(event) => dispatch(fieldChanged('status', event.target.value))}
+          >
+            {STATUS_OPTIONS.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+      {form.generalError !== null && (
+        <p role="alert" className="alert">
+          {form.generalError}
+        </p>
+      )}
+      <div className="form-actions">
+        <button type="submit" className="button" disabled={isLoading}>
+          Сохранить
+        </button>
+      </div>
     </form>
   );
 }

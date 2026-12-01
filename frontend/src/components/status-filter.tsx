@@ -11,10 +11,13 @@ interface StatusFilterProps {
  */
 export function StatusFilter({ value, onChange }: StatusFilterProps) {
   return (
-    <fieldset>
+    <fieldset className="status-filter">
       <legend>Показать</legend>
       {FILTER_OPTIONS.map((option) => (
-        <label key={option.value}>
+        <label key={option.value} className="filter-option">
+          {option.value !== 'all' && (
+            <span className="ribbon" data-status={option.value} aria-hidden="true" />
+          )}
           <input
             type="radio"
             name="status-filter"

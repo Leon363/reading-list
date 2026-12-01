@@ -26,28 +26,40 @@ export function BookListPage() {
   const emptyState = data === undefined ? null : emptyStateKind(filter, data.items.length);
 
   return (
-    <main>
-      <h1>Список книг</h1>
-      <p>
-        <Link to="/books/new">Добавить книгу</Link>
-      </p>
+    <main className="page">
+      <header className="page-header">
+        <h1 className="page-title">Список книг</h1>
+        <Link to="/books/new" className="button-link">
+          Добавить книгу
+        </Link>
+      </header>
       <StatusFilter value={filter} onChange={setFilter} />
-      {isFetching && data === undefined && <p role="status">Загрузка…</p>}
+      {isFetching && data === undefined && (
+        <p role="status" className="message">
+          Загрузка…
+        </p>
+      )}
       {isError && (
-        <div role="alert">
+        <div role="alert" className="alert">
           <p>Не удалось загрузить список книг.</p>
-          <button type="button" onClick={() => void refetch()}>
+          <button type="button" className="button button-quiet" onClick={() => void refetch()}>
             Повторить
           </button>
         </div>
       )}
       {!isError && emptyState === 'empty-list' && (
-        <p>
-          Список пуст. <Link to="/books/new">Добавьте первую книгу</Link>
+        <p className="message message-empty">
+          <span className="ribbon" data-status="want_to_read" aria-hidden="true" />
+          <span>
+            Список пуст.{' '}
+            <Link to="/books/new" className="text-link">
+              Добавьте первую книгу
+            </Link>
+          </span>
         </p>
       )}
       {!isError && emptyState === 'no-match' && filter !== 'all' && (
-        <p>Нет книг со статусом «{STATUS_LABELS[filter]}».</p>
+        <p className="message">Нет книг со статусом «{STATUS_LABELS[filter]}».</p>
       )}
       {!isError && data !== undefined && data.items.length > 0 && <BookList books={data.items} />}
     </main>

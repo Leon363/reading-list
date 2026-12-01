@@ -38,30 +38,44 @@ export function BookItem({ book }: { book: Book }) {
     }
   }
 
+  // The ribbon shows the saved status only; the select shows the value being saved.
   return (
-    <li>
-      <span className="book-title">{book.title}</span>
-      <span className="book-author">автор: {book.author}</span>
-      <label htmlFor={selectId}>Статус книги «{book.title}»</label>
-      <select
-        id={selectId}
-        value={pending ?? savedStatus}
-        disabled={pending !== null}
-        aria-describedby={error === null ? undefined : errorId}
-        onChange={(event) => void changeStatus(event.target.value)}
-      >
-        {STATUS_OPTIONS.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
-      {pending !== null && <span role="status">Сохраняется…</span>}
-      {error !== null && (
-        <span id={errorId} role="alert">
-          {error}
-        </span>
-      )}
+    <li className="book" data-status={savedStatus}>
+      <span className="ribbon" aria-hidden="true" />
+      <span className="book-text">
+        <span className="book-title">{book.title}</span>
+        <span className="book-author">{book.author}</span>
+      </span>
+      <span className="book-controls">
+        <label htmlFor={selectId} className="visually-hidden">
+          Статус книги «{book.title}»
+        </label>
+        <select
+          id={selectId}
+          className="status-select"
+          data-status={pending ?? savedStatus}
+          value={pending ?? savedStatus}
+          disabled={pending !== null}
+          aria-describedby={error === null ? undefined : errorId}
+          onChange={(event) => void changeStatus(event.target.value)}
+        >
+          {STATUS_OPTIONS.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+        {pending !== null && (
+          <span role="status" className="book-note">
+            Сохраняется…
+          </span>
+        )}
+        {error !== null && (
+          <span id={errorId} role="alert" className="inline-error">
+            {error}
+          </span>
+        )}
+      </span>
     </li>
   );
 }

@@ -1,0 +1,511 @@
+/*
+ * Reading list visual design.
+ * Idea: every book carries a ribbon bookmark (ляссе). Its length, fill and bookcloth colour
+ * encode the reading status, so the status is readable without colour too (FR-019 keeps the
+ * text as well):
+ *   want_to_read — short, hatched ribbon (the book is still closed);
+ *   reading      — ribbon to the middle, solid;
+ *   read         — full-length ribbon with a notched tail.
+ */
+
+:root {
+  /* Base */
+  --paper: #f1f3f6;
+  --surface: #ffffff;
+  --ink: #1d2533;
+  --muted: #5b6575;
+  --rule: #d3d9e1;
+  --field-border: #848e9d;
+  --error: #a3262a;
+  --error-tint: #fbeaea;
+
+  /* Bookcloth colours: fill, text-safe ink (≥ 4.5:1 on paper and tint), tint */
+  --want: #4a6fa5;
+  --want-ink: #33507d;
+  --want-tint: #e3eaf5;
+  --reading: #a8741c;
+  --reading-ink: #74490b;
+  --reading-tint: #f6ebd6;
+  --read: #2e6b50;
+  --read-ink: #23533e;
+  --read-tint: #ddebe3;
+
+  /* Type: book-like serif for titles, system sans for the interface; scale 1.25 */
+  --font-book: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
+  --font-ui: 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --step--1: 0.8rem;
+  --step-0: 1rem;
+  --step-1: 1.25rem;
+  --step-2: 1.563rem;
+  --step-3: 1.953rem;
+  --step-4: 2.441rem;
+
+  --radius-control: 0.5rem;
+  --radius-pill: 999px;
+  --focus: 0 0 0 3px var(--paper), 0 0 0 5px var(--ink);
+  --caret: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%231d2533' stroke-width='2'/%3E%3C/svg%3E");
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 100%;
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+}
+
+/* Status palette, chosen by data-status on any element */
+[data-status='want_to_read'] {
+  --status: var(--want);
+  --status-ink: var(--want-ink);
+  --status-tint: var(--want-tint);
+}
+[data-status='reading'] {
+  --status: var(--reading);
+  --status-ink: var(--reading-ink);
+  --status-tint: var(--reading-tint);
+}
+[data-status='read'] {
+  --status: var(--read);
+  --status-ink: var(--read-ink);
+  --status-tint: var(--read-tint);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+}
+
+/* Page frame */
+.page {
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: 2.5rem 1.25rem 4rem;
+}
+
+.page-narrow {
+  max-width: 34rem;
+}
+
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem 1.5rem;
+  margin-bottom: 1.75rem;
+}
+
+.page-title {
+  margin: 0;
+  font-family: var(--font-book);
+  font-size: var(--step-4);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+
+/* Buttons and button-like links */
+.button,
+.button-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0.55rem 1.15rem;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-control);
+  background: var(--ink);
+  color: var(--paper);
+  font: 600 var(--step-0) / 1.2 var(--font-ui);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button:hover,
+.button-link:hover {
+  background: #2c3850;
+  border-color: #2c3850;
+}
+
+.button:disabled {
+  cursor: progress;
+  opacity: 0.6;
+}
+
+.button-quiet {
+  background: transparent;
+  color: var(--ink);
+}
+
+.button-quiet:hover {
+  background: var(--surface);
+  border-color: var(--ink);
+}
+
+.text-link {
+  color: var(--ink);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.text-link:hover {
+  text-decoration-thickness: 2px;
+}
+
+/* The ribbon (decorative; the status is also given as text) */
+.ribbon {
+  display: block;
+  width: 0.875rem;
+  background: var(--status);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 0.45rem), 0 100%);
+}
+
+[data-status='want_to_read'] > .ribbon,
+.ribbon[data-status='want_to_read'] {
+  background: repeating-linear-gradient(-45deg, var(--status) 0 2px, var(--status-tint) 2px 5px);
+}
+
+/* Filter */
+.status-filter {
+  margin: 0 0 1.5rem;
+  padding: 0;
+  border: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.status-filter legend {
+  float: left;
+  margin-right: 0.5rem;
+  padding: 0;
+  color: var(--muted);
+  font-size: var(--step-0);
+}
+
+.filter-option {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+  padding: 0.35rem 0.95rem;
+  border: 1.5px solid var(--rule);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  user-select: none;
+}
+
+.filter-option input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.filter-option .ribbon {
+  width: 0.5rem;
+  height: 0.95rem;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 0.25rem), 0 100%);
+}
+
+.filter-option:hover {
+  border-color: var(--field-border);
+}
+
+.filter-option:has(input:checked) {
+  border-color: var(--ink);
+  background: var(--surface);
+  font-weight: 600;
+}
+
+.filter-option:has(input:focus-visible) {
+  box-shadow: var(--focus);
+}
+
+/* Book list */
+.book-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.book {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+  min-height: 5.5rem;
+  padding: 1.1rem 0 1.1rem 2.75rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.book:first-child {
+  border-top: 1px solid var(--rule);
+}
+
+.book > .ribbon {
+  position: absolute;
+  top: 0;
+  left: 0.75rem;
+  height: 34%;
+  transition: height 320ms ease-out;
+}
+
+.book[data-status='reading'] > .ribbon {
+  height: 62%;
+}
+
+.book[data-status='read'] > .ribbon {
+  height: calc(100% - 0.6rem);
+}
+
+.book-text {
+  min-width: 0;
+}
+
+.book-title {
+  display: block;
+  font-family: var(--font-book);
+  font-size: var(--step-1);
+  font-weight: 600;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.book-author {
+  display: block;
+  margin-top: 0.15rem;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.book-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.35rem;
+}
+
+.status-select {
+  appearance: none;
+  min-height: 2.5rem;
+  padding: 0.4rem 2.25rem 0.4rem 1rem;
+  border: 1.5px solid var(--status);
+  border-radius: var(--radius-pill);
+  background-color: var(--status-tint);
+  background-image: var(--caret);
+  background-repeat: no-repeat;
+  background-position: right 0.85rem center;
+  color: var(--status-ink);
+  font: 600 var(--step-0) / 1.2 var(--font-ui);
+  cursor: pointer;
+}
+
+.status-select:disabled {
+  cursor: progress;
+  opacity: 0.75;
+}
+
+.book-note {
+  color: var(--muted);
+  font-size: var(--step--1);
+}
+
+/* Messages */
+.message {
+  margin: 1.5rem 0;
+  color: var(--muted);
+  font-size: var(--step-1);
+}
+
+.message-empty {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 2rem 0;
+  font-family: var(--font-book);
+  color: var(--ink);
+}
+
+.message-empty .ribbon {
+  flex: none;
+  height: 3.5rem;
+}
+
+.alert {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  margin: 1rem 0;
+  padding: 0.85rem 1rem;
+  border-left: 4px solid var(--error);
+  background: var(--error-tint);
+  color: var(--error);
+}
+
+.alert p {
+  margin: 0;
+}
+
+.inline-error {
+  color: var(--error);
+  font-size: var(--step--1);
+  font-weight: 600;
+  text-align: right;
+}
+
+/* Add-book form */
+.book-form {
+  display: grid;
+  gap: 1.35rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+}
+
+.field label {
+  font-weight: 600;
+}
+
+.field input,
+.field select {
+  width: 100%;
+  min-height: 2.9rem;
+  padding: 0.6rem 0.8rem;
+  border: 1.5px solid var(--field-border);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--ink);
+  font: var(--step-0) / 1.4 var(--font-ui);
+}
+
+.field input#book-title {
+  font-family: var(--font-book);
+  font-size: var(--step-1);
+}
+
+.field input[aria-invalid='true'] {
+  border-color: var(--error);
+  box-shadow: inset 4px 0 0 var(--error);
+}
+
+.field-error {
+  color: var(--error);
+  font-size: var(--step--1);
+  font-weight: 600;
+}
+
+.status-choice {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: start;
+  gap: 0.85rem;
+  min-height: 3.25rem;
+}
+
+.status-choice .ribbon {
+  width: 1rem;
+  height: 3.25rem;
+  transition: height 320ms ease-out;
+}
+
+.status-choice[data-status='want_to_read'] .ribbon {
+  height: 1.4rem;
+}
+
+.status-choice[data-status='reading'] .ribbon {
+  height: 2.3rem;
+}
+
+.field .status-select {
+  width: 100%;
+  min-height: 2.9rem;
+  padding: 0.55rem 2.5rem 0.55rem 1rem;
+  border: 1.5px solid var(--status);
+  border-radius: var(--radius-pill);
+  background-color: var(--status-tint);
+  background-image: var(--caret);
+  background-repeat: no-repeat;
+  background-position: right 1rem center;
+  color: var(--status-ink);
+  font: 600 var(--step-0) / 1.2 var(--font-ui);
+}
+
+.back-link {
+  margin: 2rem 0 0;
+}
+
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.5rem;
+  margin-top: 0.5rem;
+}
+
+/* Small screens: the status control moves under the title */
+@media (max-width: 34rem) {
+  .page {
+    padding-top: 1.75rem;
+  }
+
+  .page-title {
+    font-size: var(--step-3);
+  }
+
+  .book {
+    grid-template-columns: 1fr;
+    padding-left: 2.25rem;
+  }
+
+  .book > .ribbon {
+    left: 0.5rem;
+  }
+
+  .book-controls {
+    align-items: flex-start;
+  }
+
+  .inline-error {
+    text-align: left;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .book > .ribbon,
+  .status-choice .ribbon {
+    transition: none;
+  }
+}

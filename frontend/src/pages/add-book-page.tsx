@@ -11,11 +11,15 @@ export function AddBookPage() {
   }, []);
 
   return (
-    <main>
-      <h1>Добавить книгу</h1>
+    <main className="page page-narrow">
+      <header className="page-header">
+        <h1 className="page-title">Добавить книгу</h1>
+      </header>
       <AddBookForm onSaved={() => void navigate('/')} />
-      <p>
-        <Link to="/">Назад к списку</Link>
+      <p className="back-link">
+        <Link to="/" className="text-link">
+          Назад к списку
+        </Link>
       </p>
     </main>
   );
