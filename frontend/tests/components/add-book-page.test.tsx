@@ -145,8 +145,16 @@ describe('add-book page', () => {
       expect(titleInput()).toHaveValue('Дюна');
       expect(authorInput()).toHaveValue('Фрэнк Герберт');
       expect(screen.getByLabelText('Статус')).toHaveDisplayValue('Читаю');
+      // FR-018: the general error is linked to the action it describes.
+      expect(saveButton()).toHaveAccessibleDescription(SAVE_FAILED_MESSAGE);
     },
   );
+
+  it('does not describe «Сохранить» with an error when there is none (FR-018)', () => {
+    renderApp('/books/new');
+
+    expect(saveButton()).not.toHaveAttribute('aria-describedby');
+  });
 
   it('creates only one book on a double click (Edge Cases)', async () => {
     setResponseDelay(50);
@@ -207,10 +215,15 @@ describe('add-book page', () => {
     expect(saveButton()).toHaveFocus();
     await user.keyboard('{Enter}');
 
-    await waitFor(() => {
-      expect(router.state.location.pathname).toBe('/');
-    });
-    expect(await screen.findByText('Дюна')).toBeInTheDocument();
+    // Save, navigation and the list reload are three async steps; give them room on a busy
+    // machine (this test once timed out at the default 1 s during a full run).
+    await waitFor(
+      () => {
+        expect(router.state.location.pathname).toBe('/');
+      },
+      { timeout: 3000 },
+    );
+    expect(await screen.findByText('Дюна', {}, { timeout: 3000 })).toBeInTheDocument();
   });
 });
 

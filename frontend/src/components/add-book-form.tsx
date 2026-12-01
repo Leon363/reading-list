@@ -111,12 +111,18 @@ export function AddBookForm({ onSaved }: AddBookFormProps) {
         </div>
       </div>
       {form.generalError !== null && (
-        <p role="alert" className="alert">
+        <p id="save-error" role="alert" className="alert">
           {form.generalError}
         </p>
       )}
       <div className="form-actions">
-        <button type="submit" className="button" disabled={isLoading}>
+        {/* FR-018: the general save error is linked to the action it describes. */}
+        <button
+          type="submit"
+          className="button"
+          disabled={isLoading}
+          aria-describedby={form.generalError === null ? undefined : 'save-error'}
+        >
           Сохранить
         </button>
       </div>
