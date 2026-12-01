@@ -1,27 +1,3 @@
-<!--
-Sync Impact Report
-- Version change: 2.0.0 → 2.1.0
-- Bump rationale: MINOR. One principle is added and existing guidance is materially expanded.
-  No principle is removed or redefined in an incompatible way.
-- Modified principles:
-  - I. Test-First Development (NON-NEGOTIABLE): added a mandatory business-logic coverage rule
-    and a rule that business logic lives in testable modules.
-  - III. Contract-First API → III. Contract-First REST API: added REST design rules.
-  - V. Data Integrity and Security: data access through Mongoose models made explicit for all
-    code, including migrations; native driver access forbidden.
-- Added principles:
-  - VI. Code Structure and Conventions (frontend functional components, named exports only,
-    backend layering).
-- Modified sections:
-  - Technology Stack and Constraints: architecture line now says REST API.
-  - Development Workflow and Quality Gates: Conventional Commits required; new merge gates for
-    business-logic coverage and commit messages.
-- Added sections: none
-- Removed sections: none
-- Follow-up TODOs: none
-- Note: remove this report before committing the constitution.
--->
-
 # Reading List Tracker Constitution
 
 ## Core Principles
