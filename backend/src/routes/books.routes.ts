@@ -1,6 +1,10 @@
 import { Router } from 'express';
-import { isBookStatus, type CreateBookRequest } from '@reading-list/shared';
-import { createBook, listBooks } from '../services/book.service.ts';
+import {
+  isBookStatus,
+  type CreateBookRequest,
+  type UpdateBookStatusRequest,
+} from '@reading-list/shared';
+import { createBook, listBooks, updateBookStatus } from '../services/book.service.ts';
 
 /**
  * HTTP layer for /api/books (constitution VI): the request is already checked against the
@@ -19,6 +23,12 @@ export function createBooksRouter(): Router {
   router.post('/', async (req, res) => {
     const book = await createBook(req.body as CreateBookRequest);
     res.status(201).location(`/api/books/${book.id}`).json(book);
+  });
+
+  router.patch('/:id', async (req, res) => {
+    // The validator already checked the id pattern and that the body is only { status }.
+    const { status } = req.body as UpdateBookStatusRequest;
+    res.status(200).json(await updateBookStatus(req.params.id, status));
   });
 
   return router;

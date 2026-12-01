@@ -1,5 +1,11 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
-import type { Book, BookList, BookStatus, CreateBookRequest } from '@reading-list/shared';
+import type {
+  Book,
+  BookList,
+  BookStatus,
+  CreateBookRequest,
+  UpdateBookStatusRequest,
+} from '@reading-list/shared';
 
 /**
  * RTK Query API for the books resource (research R6). Every mutation invalidates the `Book` tag,
@@ -30,7 +36,20 @@ const booksEndpoints = booksApi.injectEndpoints({
       query: (body) => ({ url: 'books', method: 'POST', body }),
       invalidatesTags: ['Book'],
     }),
+    /**
+     * PATCH /books/{id}. The list is loaded again after success and after failure too: after a
+     * 404 the book may be gone, and after any error the list must show the last saved data.
+     */
+    updateBookStatus: build.mutation<Book, { id: string; status: BookStatus }>({
+      query: ({ id, status }) => ({
+        url: `books/${encodeURIComponent(id)}`,
+        method: 'PATCH',
+        body: { status } satisfies UpdateBookStatusRequest,
+      }),
+      invalidatesTags: () => ['Book'],
+    }),
   }),
 });
 
-export const { useListBooksQuery, useCreateBookMutation } = booksEndpoints;
+export const { useListBooksQuery, useCreateBookMutation, useUpdateBookStatusMutation } =
+  booksEndpoints;

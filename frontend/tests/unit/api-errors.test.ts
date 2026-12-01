@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { BOOK_MESSAGES, type ErrorResponse } from '@reading-list/shared';
-import { SAVE_FAILED_MESSAGE, isErrorResponse, toFieldErrors } from '../../src/lib/api-errors.ts';
+import {
+  SAVE_FAILED_MESSAGE,
+  STATUS_CHANGE_FAILED_MESSAGE,
+  isErrorResponse,
+  statusChangeErrorMessage,
+  toFieldErrors,
+} from '../../src/lib/api-errors.ts';
 
 const validationBody: ErrorResponse = {
   code: 'VALIDATION_ERROR',
@@ -60,5 +66,29 @@ describe('toFieldErrors', () => {
     expect(SAVE_FAILED_MESSAGE).toBe(
       'Не удалось сохранить книгу. Проверьте соединение и попробуйте ещё раз.',
     );
+  });
+});
+
+describe('statusChangeErrorMessage', () => {
+  it('says the book was not found for a 404', () => {
+    expect(
+      statusChangeErrorMessage({
+        status: 404,
+        data: { code: 'BOOK_NOT_FOUND', message: BOOK_MESSAGES.BOOK_NOT_FOUND },
+      }),
+    ).toBe(BOOK_MESSAGES.BOOK_NOT_FOUND);
+  });
+
+  it.each([
+    ['a 500', { status: 500, data: { code: 'INTERNAL_ERROR', message: 'x' } }],
+    ['a network error', { status: 'FETCH_ERROR', error: 'TypeError: Failed to fetch' }],
+    ['a 400', { status: 400, data: { code: 'VALIDATION_ERROR', message: 'x' } }],
+    ['an unknown value', undefined],
+  ])('asks to try again for %s', (_name, error) => {
+    expect(statusChangeErrorMessage(error)).toBe(STATUS_CHANGE_FAILED_MESSAGE);
+  });
+
+  it('has the agreed message', () => {
+    expect(STATUS_CHANGE_FAILED_MESSAGE).toBe('Не удалось изменить статус. Попробуйте ещё раз.');
   });
 });

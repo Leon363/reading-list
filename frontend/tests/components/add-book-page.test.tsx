@@ -41,7 +41,7 @@ describe('add-book page', () => {
     if (first === undefined) throw new Error('the list is empty');
     expect(within(first).getByText('Мастер и Маргарита')).toBeInTheDocument();
     expect(within(first).getByText(/Михаил Булгаков/)).toBeInTheDocument();
-    expect(within(first).getByText('Хочу прочитать')).toBeInTheDocument();
+    expect(within(first).getByRole('combobox')).toHaveDisplayValue('Хочу прочитать');
   });
 
   it('uses «Хочу прочитать» when the status is not changed (US1-2)', async () => {
@@ -237,6 +237,7 @@ describe('book list loading (US1 list part)', () => {
     const item = await screen.findByRole('listitem');
     expect(within(item).getByText('Дюна')).toBeInTheDocument();
     expect(within(item).getByText(/Фрэнк Герберт/)).toBeInTheDocument();
-    expect(within(item).getByText('Читаю')).toBeInTheDocument();
+    // The status is shown as the text of the status control (FR-019).
+    expect(within(item).getByRole('combobox')).toHaveDisplayValue('Читаю');
   });
 });

@@ -1,6 +1,6 @@
 import type { Book, BookList, BookStatus } from '@reading-list/shared';
 import { BookModel } from '../models/book.model.ts';
-import { validationError } from '../errors/app-error.ts';
+import { bookNotFound, validationError } from '../errors/app-error.ts';
 import { toBookDto } from './book-dto.ts';
 import { validateCreateBookInput, type CreateBookInput } from './book-rules.ts';
 
@@ -30,4 +30,31 @@ export async function listBooks(options: ListBooksOptions = {}): Promise<BookLis
   const filter = options.status === undefined ? {} : { status: options.status };
   const docs = await BookModel.find(filter).sort({ createdAt: -1, _id: -1 });
   return { items: docs.map(toBookDto) };
+}
+
+/**
+ * Changes only `Book.status` (data-model.md "Status transitions": any status to any other).
+ * - BR-12: a book that does not exist → BOOK_NOT_FOUND.
+ * - BR-15: the same status is a no-op: nothing is written and `updatedAt` stays as it was.
+ * - FR-016: no version check, so the change saved last wins (research R9).
+ * `createdAt` never changes, so the book keeps its place in the list (FR-012).
+ */
+export async function updateBookStatus(id: string, status: BookStatus): Promise<Book> {
+  const current = await BookModel.findById(id);
+  if (current === null) {
+    throw bookNotFound();
+  }
+  if (current.status === status) {
+    return toBookDto(current);
+  }
+
+  const updated = await BookModel.findByIdAndUpdate(
+    id,
+    { status },
+    { new: true, runValidators: true },
+  );
+  if (updated === null) {
+    throw bookNotFound(); // removed between the read and the update
+  }
+  return toBookDto(updated);
 }

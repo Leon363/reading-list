@@ -1,4 +1,4 @@
-import type { ErrorResponse } from '@reading-list/shared';
+import { BOOK_MESSAGES, type ErrorResponse } from '@reading-list/shared';
 import type { BookField, FieldErrors } from './book-form.ts';
 
 export const SAVE_FAILED_MESSAGE =
@@ -45,4 +45,17 @@ export function toFieldErrors(error: unknown): SaveErrors {
     return { fieldErrors, generalError: hasFieldErrors ? null : error.data.message };
   }
   return { fieldErrors: {}, generalError: SAVE_FAILED_MESSAGE };
+}
+
+export const STATUS_CHANGE_FAILED_MESSAGE = 'Не удалось изменить статус. Попробуйте ещё раз.';
+
+/**
+ * The message for a failed status change (US3-4): a missing book is named as such, every other
+ * failure asks the user to try again. The list then shows the last saved status (FR-014).
+ */
+export function statusChangeErrorMessage(error: unknown): string {
+  if (isRecord(error) && error.status === 404) {
+    return BOOK_MESSAGES.BOOK_NOT_FOUND;
+  }
+  return STATUS_CHANGE_FAILED_MESSAGE;
 }
