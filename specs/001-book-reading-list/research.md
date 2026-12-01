@@ -194,3 +194,46 @@ MongoDB through Mongoose. This file records the remaining choices.
 - **Rationale**: the status set is fixed (spec Key Entities); a separate collection would add
   joins and code without any requirement for it (Principle IV).
 - **Alternatives considered**: a `Status` collection (not needed while the set is fixed).
+
+## R15. Starting the backend when MongoDB is not reachable
+
+- **Decision**: `connectDb` waits at most 5 seconds for MongoDB (`serverSelectionTimeoutMS`).
+  If the database is not reachable, it throws `DatabaseUnavailableError`; `server.ts` prints
+  only its message and exits with code 1. The message names `MONGODB_URI`, shows the address with
+  the password replaced by `***`, and says how to start the local database
+  (`docker compose up -d mongo`).
+- **Rationale**: with the Mongoose default the backend waited about 30 seconds and then crashed with
+  a stack trace, while the frontend kept proxying `/api` to a closed port; people saw only
+  `ECONNREFUSED` in the Vite log and books could not be added. A short wait and one plain message
+  point straight at the cause. The password is hidden because the message goes to logs.
+- **Known limit**: under `npm run dev` the backend runs with `node --watch`, which does not exit
+  when the script exits, so `scripts/dev.mjs` keeps the frontend running; the message is still
+  shown above the proxy errors.
+- **Tests**: `backend/tests/unit/connect.test.ts` (address redaction, closed port) and
+  `backend/tests/startup/server-start.test.ts` (real start without a database: exit code 1,
+  message, no password, no stack trace).
+- **Alternatives considered**: retrying the connection in a loop (hides the cause and keeps the
+  port closed); keeping the Mongoose default (slow, unclear failure).
+
+## R16. Visual status markers (FR-019a)
+
+- **Decision**: the marker is a ribbon bookmark («ляссе») hanging from the top of each book in the
+  list. It encodes the status three ways:
+  - «Хочу прочитать» — short ribbon with a hatched fill (the book is still closed), blue `#4a6fa5`;
+  - «Читаю» — ribbon to the middle of the row, solid fill, ochre `#a8741c`;
+  - «Прочитано» — ribbon almost the full height of the row with a notched tail, solid fill, bottle
+    green `#2e6b50`.
+
+  Length and fill tell the statuses apart without color (SC-007). The status select takes the
+  status color, the filter options carry small ribbons, and the add-book form shows the ribbon of
+  the chosen status next to the status choice. The list ribbon follows the saved status, not the
+  value being saved (FR-014). Ribbons are `aria-hidden`; the select and its label carry the meaning.
+- **Contrast**: text 5.3:1 to 13.8:1 against its background; ribbons and field borders at least
+  3:1 (the ochre and the field border were darkened to reach this).
+- **Motion**: one transition only — the ribbon changes length after a confirmed status change; it
+  is off with `prefers-reduced-motion: reduce`.
+- **Where**: `frontend/src/styles/app.css` (design tokens and all styles, imported once in
+  `main.tsx`); the markup adds only class names, `data-status` and the decorative ribbons.
+- **Alternatives considered**: colored badges or dots (color is the only cue, fails SC-007);
+  icons per status (needs an icon set or a dependency, Principle IV); a CSS framework (adds a
+  dependency and a generic look for one page and one form).

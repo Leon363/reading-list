@@ -137,9 +137,9 @@ packages/shared/
 backend/
 ├── src/
 │   ├── app.ts               # creates the Express app: JSON, OpenAPI validator, routes, errors
-│   ├── server.ts            # reads env, connects to MongoDB, starts the HTTP server
+│   ├── server.ts            # reads env, connects to MongoDB (clear exit if it is down, R15), starts the HTTP server
 │   ├── config/env.ts        # reads and checks environment variables
-│   ├── db/connect.ts        # Mongoose connection (sanitizeFilter, strictQuery)
+│   ├── db/connect.ts        # Mongoose connection (sanitizeFilter, strictQuery, 5 s timeout → DatabaseUnavailableError)
 │   ├── models/book.model.ts # Mongoose schema and model
 │   ├── services/
 │   │   ├── book-rules.ts    # pure rules: normalize and validate title/author, default status
@@ -176,11 +176,13 @@ frontend/
 │   │   ├── book-list-page.tsx    # filter + list + "Добавить книгу" link
 │   │   ├── add-book-page.tsx     # form; on success navigates back to the list
 │   │   └── not-found-page.tsx
-│   └── components/
-│       ├── add-book-form.tsx
-│       ├── status-filter.tsx
-│       ├── book-list.tsx
-│       └── book-item.tsx    # includes the status selector
+│   ├── components/
+│   │   ├── add-book-form.tsx    # status choice shows the ribbon of the chosen status
+│   │   ├── status-filter.tsx    # filter options carry small ribbons
+│   │   ├── book-list.tsx
+│   │   └── book-item.tsx    # status selector + ribbon marker (FR-019a)
+│   └── styles/
+│       └── app.css          # design tokens and styles; status ribbons (research R16)
 └── tests/
     ├── setup.ts             # jest-dom, MSW lifecycle
     ├── render-app.tsx       # real store + memory router for page tests

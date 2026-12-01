@@ -26,6 +26,13 @@
   browser Back and Forward buttons, and a link with a filter can be shared. Without a filter in
   the address, "Все" is selected.
 
+### Session 2026-12-01
+
+- Q: Must the three statuses look different from each other, beyond the status text? → A: Yes.
+  Each status has its own visual marker, so a person can tell "Хочу прочитать", "Читаю" and
+  "Прочитано" apart at a glance. The markers differ by more than color, look the same wherever a
+  status is shown, and meet contrast rules. The concrete design is chosen in the plan.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Add a book to the reading list (Priority: P1)
@@ -189,6 +196,23 @@ reloaded.
   describe.
 - **FR-019**: A book's status MUST be shown as text. Color or icons MAY be added but MUST NOT be
   the only way the status is shown.
+- **FR-019a**: Each of the three statuses MUST have its own visual marker next to the status
+  text, so that the statuses can be told apart at a glance:
+  - The markers MUST differ in at least two ways, and at least one of them MUST NOT be color (for
+    example, size or shape of the marker, or a fill pattern). A person who cannot tell the colors
+    apart can still tell the statuses apart.
+  - The same marker MUST be used for a status everywhere it is shown: in each list item, in the
+    filter options, and in the status choice of the add-book form, where it shows how the book
+    will look in the list.
+  - Markers and the other non-text parts that are needed to use the page (field borders, control
+    outlines) MUST have a contrast of at least 3:1 against their background. Text MUST have a
+    contrast of at least 4.5:1.
+  - While a status change is being saved, the marker in the list MUST keep showing the last saved
+    status (FR-014). It changes only after the change is saved.
+  - Markers are decoration for screen readers: the status text and the control labels carry the
+    meaning, so a status is not read out twice (FR-018).
+  - If the marker moves when the status changes, the movement MUST be turned off when the person
+    has asked their device for reduced motion.
 
 ### Key Entities
 
@@ -213,6 +237,8 @@ reloaded.
   (add a book, filter by status, change a status) on the first attempt.
 - **SC-006**: A tester using only the keyboard can add a book, filter the list, and change a
   status, completing all three tasks without a mouse.
+- **SC-007**: Looking at the list shown in grayscale (no color), a tester can name the status of
+  every book from its marker alone, before reading the status text (FR-019a).
 
 ## Assumptions
 
