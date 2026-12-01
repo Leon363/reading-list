@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router';
 import { BookList } from '../components/book-list.tsx';
+import { ReadingOwl } from '../components/reading-owl.tsx';
 import { StatusFilter } from '../components/status-filter.tsx';
 import { useStatusFilter } from '../hooks/use-status-filter.ts';
 import { STATUS_LABELS, emptyStateKind } from '../lib/status.ts';
@@ -28,7 +29,10 @@ export function BookListPage() {
   return (
     <main className="page">
       <header className="page-header">
-        <h1 className="page-title">Список книг</h1>
+        <div className="title-group">
+          <ReadingOwl />
+          <h1 className="page-title">Список книг</h1>
+        </div>
         <Link to="/books/new" className="button-link">
           Добавить книгу
         </Link>

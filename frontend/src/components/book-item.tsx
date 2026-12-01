@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { isBookStatus, type Book, type BookStatus } from '@reading-list/shared';
 import { STATUS_OPTIONS } from '../lib/status.ts';
 import { statusChangeErrorMessage } from '../lib/api-errors.ts';
@@ -9,7 +9,8 @@ import { useUpdateBookStatusMutation } from '../store/books-api.ts';
  * (FR-019); a new status is shown as saved only after the server confirms it (FR-014).
  * React escapes all text.
  */
-export function BookItem({ book }: { book: Book }) {
+/** `index` staggers the ribbon unrolling when the list appears (decoration only). */
+export function BookItem({ book, index = 0 }: { book: Book; index?: number }) {
   const [updateBookStatus] = useUpdateBookStatusMutation();
   // The value being saved now, and the value the server confirmed until the list reloads.
   const [pending, setPending] = useState<BookStatus | null>(null);
@@ -40,7 +41,11 @@ export function BookItem({ book }: { book: Book }) {
 
   // The ribbon shows the saved status only; the select shows the value being saved.
   return (
-    <li className="book" data-status={savedStatus}>
+    <li
+      className="book"
+      data-status={savedStatus}
+      style={{ '--i': Math.min(index, 12) } as CSSProperties}
+    >
       <span className="ribbon" aria-hidden="true" />
       <span className="book-text">
         <span className="book-title">{book.title}</span>

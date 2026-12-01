@@ -509,3 +509,174 @@ body {
     transition: none;
   }
 }
+
+/* ------------------------------------------------------------------------------------------
+ * Motion 1: the ribbons unroll from the top, one after another, when books appear (page load
+ * or a new filter). Rows that stay mounted (for example after a status change) do not replay it.
+ * ---------------------------------------------------------------------------------------- */
+@keyframes ribbon-unroll {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+.book > .ribbon {
+  transform-origin: top;
+  animation: ribbon-unroll 420ms cubic-bezier(0.2, 0.8, 0.3, 1) both;
+  animation-delay: calc(var(--i, 0) * 45ms);
+}
+
+/* ------------------------------------------------------------------------------------------
+ * Motion 2: the reading owl. It blinks now and then; after 30 s without activity it closes its
+ * eyes and dozes ("z z"); any action wakes it (state from useIdle).
+ * ---------------------------------------------------------------------------------------- */
+.title-group {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.75rem;
+}
+
+.reading-owl {
+  --owl-face: #3a4559;
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: 4.25rem;
+  height: 4.25rem;
+}
+
+.reading-owl svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.owl-body {
+  fill: var(--ink);
+}
+
+.owl-face {
+  fill: var(--owl-face);
+}
+
+.owl-eye-white {
+  fill: var(--paper);
+}
+
+.owl-pupil {
+  fill: var(--ink);
+}
+
+.owl-beak {
+  fill: var(--reading);
+}
+
+.owl-book {
+  fill: var(--surface);
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.owl-book-ribbon {
+  fill: var(--reading);
+}
+
+/* Lids (facial-disc colour) are folded away while awake and cover the eye when closed. */
+.owl-lid {
+  fill: var(--owl-face);
+  transform-box: fill-box;
+  transform-origin: top;
+  transform: scaleY(0);
+  transition: transform 900ms ease-in-out;
+}
+
+/* The closed-eye curve shows only while asleep. */
+.owl-closed {
+  fill: none;
+  stroke: var(--paper);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  opacity: 0;
+  transition: opacity 300ms ease-in 600ms;
+}
+
+@keyframes owl-blink {
+  0%,
+  94%,
+  100% {
+    transform: scaleY(0);
+  }
+  97% {
+    transform: scaleY(1);
+  }
+}
+
+.reading-owl[data-state='awake'] .owl-lid {
+  animation: owl-blink 6s ease-in-out infinite;
+}
+
+.reading-owl[data-state='asleep'] .owl-lid {
+  transform: scaleY(1);
+}
+
+.reading-owl[data-state='asleep'] .owl-closed {
+  opacity: 1;
+}
+
+.owl-z {
+  position: absolute;
+  top: -0.5rem;
+  right: -1.1rem;
+  display: flex;
+  align-items: flex-end;
+  gap: 0.15rem;
+  color: var(--muted);
+  font: italic 600 var(--step-1) / 1 var(--font-book);
+  opacity: 0;
+  pointer-events: none;
+}
+
+@keyframes owl-z-float {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0.5rem);
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(0.5rem, -0.75rem);
+  }
+}
+
+.reading-owl[data-state='asleep'] .owl-z {
+  opacity: 1;
+}
+
+.reading-owl[data-state='asleep'] .owl-z span {
+  animation: owl-z-float 2.4s ease-out infinite;
+}
+
+.reading-owl[data-state='asleep'] .owl-z span:last-child {
+  animation-delay: 1.2s;
+  font-size: var(--step-0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .book > .ribbon,
+  .reading-owl .owl-lid,
+  .reading-owl .owl-z span {
+    animation: none;
+  }
+
+  .owl-lid,
+  .owl-closed {
+    transition: none;
+  }
+}
