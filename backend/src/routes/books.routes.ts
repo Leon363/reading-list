@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import type { CreateBookRequest } from '@reading-list/shared';
+import { isBookStatus, type CreateBookRequest } from '@reading-list/shared';
 import { createBook, listBooks } from '../services/book.service.ts';
 
 /**
@@ -10,8 +10,10 @@ import { createBook, listBooks } from '../services/book.service.ts';
 export function createBooksRouter(): Router {
   const router = Router();
 
-  router.get('/', async (_req, res) => {
-    res.status(200).json(await listBooks());
+  router.get('/', async (req, res) => {
+    // The validator already rejected unknown values; this only narrows the type.
+    const { status } = req.query;
+    res.status(200).json(await listBooks({ status: isBookStatus(status) ? status : undefined }));
   });
 
   router.post('/', async (req, res) => {

@@ -77,3 +77,43 @@ describe('listBooks (BR-9)', () => {
     expect(items.map((b) => b.title)).toEqual(['Вторая', 'Первая']);
   });
 });
+
+describe('listBooks with a status filter (BR-10)', () => {
+  async function seed() {
+    const base = Date.parse('2026-11-01T10:00:00Z');
+    const rows = [
+      { title: 'Читаю 1', status: 'reading' },
+      { title: 'Хочу 1', status: 'want_to_read' },
+      { title: 'Читаю 2', status: 'reading' },
+      { title: 'Хочу 2', status: 'want_to_read' },
+    ];
+    for (const [index, row] of rows.entries()) {
+      await BookModel.create({
+        ...row,
+        author: 'Автор',
+        createdAt: new Date(base + index * 60_000),
+      });
+    }
+  }
+
+  it('returns only books with the given status, newest first', async () => {
+    await seed();
+
+    const { items } = await listBooks({ status: 'reading' });
+
+    expect(items.map((b) => b.title)).toEqual(['Читаю 2', 'Читаю 1']);
+  });
+
+  it('returns all books when no filter is given', async () => {
+    await seed();
+
+    expect((await listBooks({})).items).toHaveLength(4);
+    expect((await listBooks()).items).toHaveLength(4);
+  });
+
+  it('returns an empty list, not an error, when nothing matches', async () => {
+    await seed();
+
+    expect(await listBooks({ status: 'read' })).toEqual({ items: [] });
+  });
+});
