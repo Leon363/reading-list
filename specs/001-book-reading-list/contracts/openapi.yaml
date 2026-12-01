@@ -197,7 +197,7 @@ components:
       properties:
         code:
           type: string
-          enum: [VALIDATION_ERROR, BOOK_NOT_FOUND, INTERNAL_ERROR]
+          enum: [VALIDATION_ERROR, BOOK_NOT_FOUND, ROUTE_NOT_FOUND, INTERNAL_ERROR]
         message:
           type: string
         details:
