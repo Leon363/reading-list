@@ -46,6 +46,11 @@ export default tseslint.config(
     plugins: { 'import-x': importX },
     rules: {
       '@typescript-eslint/no-explicit-any': 'error',
+      // Express recognizes an error handler by its four parameters, so unused ones are named `_x`.
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        { argsIgnorePattern: '^_', varsIgnorePattern: '^_', caughtErrorsIgnorePattern: '^_' },
+      ],
       'import-x/no-default-export': 'error',
       'no-restricted-imports': [
         'error',
@@ -96,6 +101,12 @@ export default tseslint.config(
         },
       ],
     },
+  },
+  {
+    // Mongoose schema definitions are plain object literals by design; this rule treats them as
+    // misused class instances (SchemaTypeOptions), which is a false positive here.
+    files: ['backend/src/models/**/*.ts'],
+    rules: { '@typescript-eslint/no-unsafe-class-instance-assignment': 'off' },
   },
   {
     files: ['backend/src/routes/**/*.ts'],
