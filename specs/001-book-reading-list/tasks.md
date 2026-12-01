@@ -317,3 +317,12 @@ changed lines, review by another team member).
 - No migrations are needed: no existing data and no custom indexes (research R8).
 - Not part of this feature: removing the Sync Impact Report comment from the constitution (a
   separate `docs(constitution)` change).
+
+---
+
+## Phase 7: Convergence
+
+- [X] T075 Record the visual status design in the requirements: run `/speckit-clarify` (or edit by the team) so that `spec.md` states how the three statuses are told apart beyond text (ribbon length, hatched/solid fill, bookcloth colour, non-text contrast ≥ 3:1, reduced motion) as an extension of FR-019, and add `frontend/src/styles/app.css` to the project structure in `plan.md`; or record explicitly that the visual design is outside the requirements (see `checklists/ux.md` CHK001–CHK006) per FR-019, plan: project structure (unrequested)
+- [X] T076 Record the backend start-up decision in `research.md` (new R15) and the project structure in `plan.md`: MongoDB is awaited for at most 5 seconds (`serverSelectionTimeoutMS`), then `DatabaseUnavailableError` prints one clear message with the password hidden and the process exits with code 1 (`backend/src/db/connect.ts`, `backend/src/server.ts`) per plan: server.ts, research R9 (unrequested)
+- [X] T077 Link the add-book form's general save error to the save action: write a failing case in `frontend/tests/components/add-book-page.test.tsx` (after a 500 or network error, «Сохранить» has an accessible description equal to the general message), then give the alert in `frontend/src/components/add-book-form.tsx` an id and point the button's `aria-describedby` to it per FR-018 (partial)
+- [X] T078 Move the test-only `extraRoutes` option out of the production `createApp` in `backend/src/app.ts` (for example, let `backend/tests/helpers/app.ts` build the test app with the same middleware and the extra route), keeping `backend/tests/api/errors.test.ts` green; or record the option as an intentional test hook in `plan.md` per T026, Constitution IV (unrequested)

@@ -7,14 +7,10 @@ import { errorHandler, notFoundHandler } from './errors/error-handler.ts';
 export interface CreateAppOptions {
   /** Check every response against the contract. On in tests (Principle III), off in production. */
   validateResponses: boolean;
-  /** Test hook: extra routes registered before the 404 and error handlers. */
-  extraRoutes?: (app: Express) => void;
 }
 
-/** Builds the Express app: JSON body, contract validation, routes, 404 and error handling. */
-export function createApp(options: CreateAppOptions): Express {
-  const app = express();
-
+/** Step 1: JSON body, contract validation and the API routes. */
+export function useApi(app: Express, options: CreateAppOptions): void {
   app.use(express.json());
   app.use(
     OpenApiValidator.middleware({
@@ -24,12 +20,19 @@ export function createApp(options: CreateAppOptions): Express {
       validateResponses: options.validateResponses,
     }),
   );
-
   app.use('/api/books', createBooksRouter());
-  options.extraRoutes?.(app);
+}
 
+/** Step 2 (always last): 404 for unknown paths and one error format for every error. */
+export function useErrorHandling(app: Express): void {
   app.use(notFoundHandler);
   app.use(errorHandler);
+}
 
+/** Builds the Express app: JSON body, contract validation, routes, 404 and error handling. */
+export function createApp(options: CreateAppOptions): Express {
+  const app = express();
+  useApi(app, options);
+  useErrorHandling(app);
   return app;
 }
