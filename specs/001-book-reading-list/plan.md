@@ -171,7 +171,8 @@ frontend/
 │   │   ├── book-form.ts     # client-side form validation (same rules as the backend)
 │   │   └── api-errors.ts    # maps ErrorResponse.details to field messages
 │   ├── hooks/
-│   │   └── use-status-filter.ts  # filter ↔ ?status= via React Router useSearchParams
+│   │   ├── use-status-filter.ts  # filter ↔ ?status= via React Router useSearchParams
+│   │   └── use-idle.ts           # true after N ms without activity (reading owl, research R17)
 │   ├── pages/
 │   │   ├── book-list-page.tsx    # filter + list + "Добавить книгу" link
 │   │   ├── add-book-page.tsx     # form; on success navigates back to the list
@@ -179,10 +180,11 @@ frontend/
 │   ├── components/
 │   │   ├── add-book-form.tsx    # status choice shows the ribbon of the chosen status
 │   │   ├── status-filter.tsx    # filter options carry small ribbons
-│   │   ├── book-list.tsx
-│   │   └── book-item.tsx    # status selector + ribbon marker (FR-019a)
+│   │   ├── book-list.tsx        # passes the index that staggers the ribbon unrolling
+│   │   ├── book-item.tsx    # status selector + ribbon marker (FR-019a)
+│   │   └── reading-owl.tsx  # decorative owl next to the title; dozes after 30 s (research R17)
 │   └── styles/
-│       └── app.css          # design tokens and styles; status ribbons (research R16)
+│       └── app.css          # design tokens and styles; status ribbons (R16), animations (R17)
 └── tests/
     ├── setup.ts             # jest-dom, MSW lifecycle
     ├── render-app.tsx       # real store + memory router for page tests

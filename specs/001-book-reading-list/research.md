@@ -237,3 +237,29 @@ MongoDB through Mongoose. This file records the remaining choices.
 - **Alternatives considered**: colored badges or dots (color is the only cue, fails SC-007);
   icons per status (needs an icon set or a dependency, Principle IV); a CSS framework (adds a
   dependency and a generic look for one page and one form).
+
+## R17. Page animations: the reading owl and the ribbon unroll
+
+- **Decision**: two decorative animations on the book list page.
+  - **Reading owl** next to the page title (`frontend/src/components/reading-owl.tsx`). It holds an
+    open book with the ochre "reading" ribbon, the same ribbon as in the list. Awake, it blinks
+    about every 6 s. After 30 s without activity (pointer, keys, scroll, wheel, touch) it closes
+    its eyes and dozes with floating "z"; any action wakes it at once.
+  - **Ribbon unroll**: when books appear (page load or a new filter) their ribbons unroll from the
+    top, one after another (45 ms apart, at most 12 steps). Rows that stay mounted, for example
+    after a status change, do not replay it, so it never hides a confirmed status (FR-014).
+- **Why**: the person asked for a few animations and "something that changes every 30 seconds,
+  like eyes closing". Tying the change to inactivity gives it a meaning — the page dozes when
+  nobody uses it — instead of a timer that fires while someone is reading the list.
+- **Rules kept**: both are decoration (`aria-hidden`) and carry no information; the status is
+  still given by the text and the ribbon (FR-019, FR-019a). With `prefers-reduced-motion: reduce`
+  the blinking, the "z" and the unrolling are off; the owl still falls asleep, without motion.
+  No new dependency: inline SVG and CSS.
+- **Logic and tests**: the idle timing lives in the `useIdle(ms)` hook
+  (`frontend/src/hooks/use-idle.ts`) so it can be tested without rendering (Principle I):
+  `frontend/tests/unit/use-idle.test.tsx` (fake timers: idle after 30 s, each activity event
+  resets it, cleanup on unmount) and `frontend/tests/components/reading-owl.test.tsx` (awake →
+  asleep → awake, hidden from assistive technology). Both were written first and seen failing.
+- **Alternatives considered**: a fixed 30 s timer regardless of activity (changes the page while
+  someone reads it); a mascot image or a Lottie animation (a file or a dependency for one small
+  decoration, Principle IV); animating every row on hover (scattered motion without meaning).
