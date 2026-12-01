@@ -1,9 +1,11 @@
 import { combineReducers, configureStore } from '@reduxjs/toolkit';
 import { useDispatch, useSelector } from 'react-redux';
 import { booksApi } from './books-api.ts';
+import { addBookFormReducer } from './add-book-form-slice.ts';
 
 const rootReducer = combineReducers({
   [booksApi.reducerPath]: booksApi.reducer,
+  addBookForm: addBookFormReducer,
 });
 
 export type RootState = ReturnType<typeof rootReducer>;

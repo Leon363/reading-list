@@ -19,7 +19,8 @@ export function createApp(options: CreateAppOptions): Express {
   app.use(
     OpenApiValidator.middleware({
       apiSpec: OPENAPI_SPEC_PATH,
-      validateRequests: { allowUnknownQueryParameters: false },
+      // allErrors: report every broken field at once, not only the first one (BR-6).
+      validateRequests: { allowUnknownQueryParameters: false, allErrors: true },
       validateResponses: options.validateResponses,
     }),
   );
