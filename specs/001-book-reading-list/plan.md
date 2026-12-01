@@ -37,7 +37,7 @@ same toolchain).
 **Storage**: MongoDB 8 through Mongoose only. Local development uses MongoDB in Docker
 (`docker compose`). Connection string comes from `MONGODB_URI`.
 
-**Testing**: Vitest 3 for all packages.
+**Testing**: Vitest 4 for all packages (research R10: Vitest 3 has known vulnerabilities).
 - Backend unit tests for services and validation rules.
 - Backend API tests with Supertest against an in-memory MongoDB (mongodb-memory-server); responses
   are checked against the OpenAPI contract by express-openapi-validator in the test environment.

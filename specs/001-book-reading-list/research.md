@@ -161,6 +161,12 @@ MongoDB through Mongoose. This file records the remaining choices.
 - **Alternatives considered**: Jest (slower TypeScript/ESM setup); a MongoDB container in tests
   (needs Docker in CI); mocking RTK Query hooks directly (would skip the refetch behavior that
   FR-013 requires).
+- **Version** (revised 2026-12-01): Vitest 4 (4.1.12 or newer), not Vitest 3. `npm audit`
+  reported known vulnerabilities in Vitest 3 and its dependencies (`@vitest/mocker`, `tinypool`,
+  two of them critical) that are fixed only from Vitest 4.1.11. Vitest 4 supports Node 22 and
+  Vite 7. The root `package.json` pins one Vite version for the whole workspace with
+  `"overrides": { "vite": "^7.3.8" }`, because Vitest 4 and `@vitejs/plugin-react` would
+  otherwise pull Vite 8 next to the frontend's Vite 7, and the two versions' types do not mix.
 
 ## R11. Local MongoDB for development
 
