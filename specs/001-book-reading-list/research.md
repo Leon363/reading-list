@@ -20,6 +20,29 @@ MongoDB through Mongoose. This file records the remaining choices.
 - **Rationale**: Node 24 is an LTS line supported until April 2028 and is already installed
   (v24.15.0). Moving to Node 26 LTS later is a one-line change.
 - **Alternatives considered**: Node 26 (newest LTS line, but not installed on team machines yet).
+- **Constitution note**: the constitution asks for "the current LTS release". Node 24 is still a
+  supported LTS release (maintenance until April 2028), so it meets that rule. The team moves to
+  Node 26 when it is installed on all machines.
+- **Running TypeScript in the backend**: Node 24 runs `.ts` files directly (built-in type
+  stripping), so no `tsx` or `ts-node` dependency is needed (Principle IV). The backend
+  `tsconfig.json` sets `erasableSyntaxOnly`, `verbatimModuleSyntax`, `allowImportingTsExtensions`
+  and `noEmit`, and relative imports use the `.ts` extension. If type stripping proves unreliable,
+  `tsx` is the fallback and must be justified here first.
+
+## R14. Small additions found while writing tasks
+
+- **Shared messages**: the Russian field messages and the 200/100 limits live once in
+  `packages/shared/src/book-messages.ts`, used by the backend rules, the validator error mapping
+  (BR-14) and the frontend form rules, so they cannot drift apart (Principle II).
+- **Contract path**: `OPENAPI_SPEC_PATH` is exported from a separate entry
+  `@reading-list/shared/spec-path` that only the backend imports, so Node-only code does not reach
+  the browser bundle.
+- **Unknown routes**: paths that are not in the contract return `404` with code
+  `ROUTE_NOT_FOUND`; the code is added to `ErrorResponse.code` before implementation.
+- **One dev command**: `scripts/dev.mjs` starts the backend and frontend with `node:child_process`
+  instead of adding `concurrently`.
+- **CI**: `.github/workflows/ci.yml` runs typecheck, lint, tests and commitlint (constitution
+  quality gates).
 
 ## R3. Single source for API types and request validation
 

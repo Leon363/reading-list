@@ -69,6 +69,8 @@ Each rule needs a test for the expected case and a test for every listed error/e
 | BR-11 | Parse filter from the page address (frontend). | `?status=read` → `read`. | Missing, empty, or unknown value → "all". |
 | BR-12 | Status change on a book that does not exist. | — | Valid id that is not found → "not found" error. |
 | BR-13 | Add-book form state (frontend `addBookForm` slice): editing a field clears that field's error; a failed validation or a `VALIDATION_ERROR` response sets field errors; a successful save resets the draft. | Valid draft → no errors; after success the draft is empty. | Server `details` for `title` → error shown on `title`; a failed save keeps the draft values. |
+| BR-14 | A request rejected by the contract validator is reported per field with the same Russian messages as BR-2…BR-8. | Spaces-only `title` (contract `pattern`) → `title` detail «Укажите название книги.». | `title` over the raw contract limit of 1000 → the 200-character message; unknown field → detail on that field; invalid `id` → detail on `id`; two errors on one field → one detail. |
+| BR-15 | Setting the status a book already has does not write to the database. | Same status → `200` with the book; `updatedAt` unchanged. | Different status → saved, `updatedAt` changes, `createdAt` does not. |
 
 ## Frontend state (Redux store)
 
@@ -78,7 +80,7 @@ state of the add-book form.
 | Slice | Contents | Notes |
 |-------|----------|-------|
 | `booksApi` (RTK Query) | Cached `BookList` per status filter; request status of each query and mutation. | Loaded again after each add or status change (tag `Book`) and on each filter change (FR-013). No optimistic updates (FR-014). |
-| `addBookForm` | `title`, `author`, `status` (draft values), `fieldErrors: { title?, author?, status? }`. | Pure reducers; rules from `lib/book-form.ts` (BR-1…BR-8, BR-13). |
+| `addBookForm` | `title`, `author`, `status` (draft values), `fieldErrors: { title?, author?, status? }`, `generalError?` (message for a failed save that is not tied to a field, for example a network error). | Pure reducers; rules from `lib/book-form.ts` (BR-1…BR-8, BR-13). |
 
 The status filter is **not** in the store: the page address (`?status=`) is its only source
 (FR-009a, BR-11).
