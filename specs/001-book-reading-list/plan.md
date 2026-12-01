@@ -23,7 +23,7 @@ plain TypeScript modules that are unit-tested without HTTP, a database, or a bro
 
 ## Technical Context
 
-**Language/Version**: TypeScript 5.x (`strict: true`) on Node.js 24 LTS (frontend builds with the
+**Language/Version**: TypeScript 5.x (`strict: true`) on Node.js 22 LTS, 22.18 or newer (research R2; frontend builds with the
 same toolchain).
 
 **Primary Dependencies**:
@@ -119,7 +119,7 @@ eslint.config.js             # shared lint rules (no-default-export, no-explicit
 commitlint.config.js
 .husky/commit-msg
 .prettierrc.json
-.nvmrc                       # 24
+.nvmrc                       # 22
 docker-compose.yml           # local MongoDB 8 for development only
 .env.example                 # MONGODB_URI, PORT (placeholders)
 scripts/dev.mjs              # starts backend and frontend together (research R14)

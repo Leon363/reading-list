@@ -28,7 +28,7 @@ filter the list (P2), US3 change a book's status (P3).
 ## Shared conventions used by the tasks
 
 - **Workspace package names**: `@reading-list/shared`, `@reading-list/backend`, `@reading-list/frontend`.
-- **Backend runtime**: Node.js 24 runs `.ts` files directly (built-in type stripping), so no
+- **Backend runtime**: Node.js 22.18+ runs `.ts` files directly (built-in type stripping), so no
   `tsx`/`ts-node` dependency is added (Principle IV). Backend `tsconfig.json` therefore sets
   `erasableSyntaxOnly`, `verbatimModuleSyntax`, `allowImportingTsExtensions` and `noEmit`, and
   relative imports use the `.ts` extension.
@@ -53,7 +53,7 @@ filter the list (P2), US3 change a book's status (P3).
 
 - [ ] T001 Make sure work happens on the feature branch `001-book-reading-list` (`git switch 001-book-reading-list`, or `git switch -c 001-book-reading-list` if it does not exist yet; constitution: no direct commits to main) and create `.specify/feature.json` with `{ "feature_directory": "specs/001-book-reading-list" }` so the Spec Kit scripts resolve the feature
 - [ ] T002 Replace `.gitignore` with `/.idea/`, `node_modules/`, `dist/`, `coverage/`, `.env`, `!.env.example` (the plan keeps `.env` in the repository root and npm workspaces install into the root `node_modules/`; constitution V: secrets never committed)
-- [ ] T003 Create root `package.json`: `"private": true`, `"type": "module"`, `"workspaces": ["packages/shared", "backend", "frontend"]`, `"engines": { "node": ">=24" }`; scripts `dev` (`node scripts/dev.mjs`), `test` (`npm run test --workspaces --if-present`), `typecheck` (`npm run typecheck --workspaces --if-present`), `lint` (`eslint .`), `format` (`prettier --write .`), `generate` (`npm run generate -w @reading-list/shared`), `prepare` (`husky`); dev dependencies `typescript@5`, `eslint@9`, `typescript-eslint`, `eslint-plugin-import-x`, `eslint-plugin-react-hooks`, `globals`, `prettier@3`, `husky@9`, `@commitlint/cli`, `@commitlint/config-conventional`; add `.nvmrc` with `24`
+- [ ] T003 Create root `package.json`: `"private": true`, `"type": "module"`, `"workspaces": ["packages/shared", "backend", "frontend"]`, `"engines": { "node": ">=22.18" }`; scripts `dev` (`node scripts/dev.mjs`), `test` (`npm run test --workspaces --if-present`), `typecheck` (`npm run typecheck --workspaces --if-present`), `lint` (`eslint .`), `format` (`prettier --write .`), `generate` (`npm run generate -w @reading-list/shared`), `prepare` (`husky`); dev dependencies `typescript@5`, `eslint@9`, `typescript-eslint`, `eslint-plugin-import-x`, `eslint-plugin-react-hooks`, `globals`, `prettier@3`, `husky@9`, `@commitlint/cli`, `@commitlint/config-conventional`; add `.nvmrc` with `22` (research R2)
 - [ ] T004 [P] Create `tsconfig.base.json` in the root: `strict: true`, `noUncheckedIndexedAccess: true`, `exactOptionalPropertyTypes: true`, `target`/`lib` ES2023, `module`/`moduleResolution` `NodeNext` (packages override as needed), `skipLibCheck: true`
 - [ ] T005 [P] Create `.env.example` in the root with placeholders `MONGODB_URI=mongodb://localhost:27017/reading-list` and `PORT=3000`, and `docker-compose.yml` with service `mongo` (`mongo:8`, port `27017:27017`, named volume `mongo-data`) for local development only (research R11)
 - [ ] T006 [P] Create `.prettierrc.json` (`singleQuote: true`, `semi: true`, `printWidth: 100`, `trailingComma: "all"`) and `.prettierignore` (`node_modules`, `dist`, `coverage`, `packages/shared/src/api-types.ts`)

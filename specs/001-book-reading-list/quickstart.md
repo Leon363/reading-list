@@ -8,7 +8,7 @@ This guide shows how to run the feature and check that it works end to end. API 
 
 ## Prerequisites
 
-- Node.js 24 LTS and npm (`node --version`, `npm --version`).
+- Node.js 22 LTS (22.18 or newer) and npm (`node --version`, `npm --version`).
 - Docker with Compose (for the local MongoDB only; tests do not need Docker).
 
 ## Setup

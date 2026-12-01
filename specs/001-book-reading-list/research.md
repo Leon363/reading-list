@@ -16,14 +16,18 @@ MongoDB through Mongoose. This file records the remaining choices.
 
 ## R2. Node.js version
 
-- **Decision**: Node.js 24 LTS. Record it in `.nvmrc` and in `engines` in the root `package.json`.
-- **Rationale**: Node 24 is an LTS line supported until April 2028 and is already installed
-  (v24.15.0). Moving to Node 26 LTS later is a one-line change.
-- **Alternatives considered**: Node 26 (newest LTS line, but not installed on team machines yet).
-- **Constitution note**: the constitution asks for "the current LTS release". Node 24 is still a
-  supported LTS release (maintenance until April 2028), so it meets that rule. The team moves to
-  Node 26 when it is installed on all machines.
-- **Running TypeScript in the backend**: Node 24 runs `.ts` files directly (built-in type
+- **Decision** (revised 2026-12-01): Node.js 22 LTS, at least 22.18. Record `22` in `.nvmrc`
+  and `>=22.18` in `engines` in the root `package.json`.
+- **Rationale**: the development machine has Node 22.22.0 and no other Node version (the earlier
+  note about an installed Node 24 was wrong). Node 22 is a supported LTS line (maintenance until
+  April 2027), and from 22.18 it runs `.ts` files without flags. Moving to a newer LTS later is
+  a change to `.nvmrc` and `engines` only.
+- **Alternatives considered**: Node 24 or 26 (newer LTS lines, but not installed; the team chose
+  not to install one for this feature).
+- **Constitution note**: the constitution asks for "the current LTS release". Node 22 is still a
+  supported LTS release, so it meets that rule. The team moves to a newer LTS line when it is
+  installed on all machines, and before April 2027.
+- **Running TypeScript in the backend**: Node 22.18+ runs `.ts` files directly (built-in type
   stripping), so no `tsx` or `ts-node` dependency is needed (Principle IV). The backend
   `tsconfig.json` sets `erasableSyntaxOnly`, `verbatimModuleSyntax`, `allowImportingTsExtensions`
   and `noEmit`, and relative imports use the `.ts` extension. If type stripping proves unreliable,
